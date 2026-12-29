@@ -1,92 +1,127 @@
-# Student Dropout Prediction
+# Early Prediction of Student Dropout and Academic Success
 
-Student outcome prediction using the `students_dropout_academic_success`
-dataset (4,424 records). The project is published in two versions on separate
-branches. Both versions use the same notebook file, `Student_Dropout.ipynb`;
-check out the branch you want and run it.
+**StudentDropoutPredictML**: a machine learning project on predicting which
+students in higher education are likely to drop out.
 
-## Versions
+Student dropout is often noticed too late for support. If at-risk students can be
+identified early, advisors can offer tutoring, financial help or counselling.
 
-| Version | Branch | Description |
-|---|---|---|
-| **v1** | `main` | Initial baseline: original 3-class task, original models, **no feature scaling**. |
-| **v2** | `v2-scaled` | Binary Graduate vs. Dropout task with leakage-free `StandardScaler` pipelines, a convergence check, 5-fold CV comparison and precision analysis. |
+## Objectives
 
-## Files
+1. Investigate factors associated with dropout and academic success.
+2. Clean, explore and prepare the dataset.
+3. Develop and compare classification models for Dropout, Enrolled and Graduate.
+4. Test how early dropout can be predicted: 1st-semester data vs. 1st and
+   2nd-semester data.
+5. Identify the most influential features and check performance across student
+   groups.
 
-| File | Description |
-|---|---|
-| `Student_Dropout.ipynb` | Notebook (v1 on `main`, v2 on `v2-scaled`) |
-| `students_dropout_academic_success.csv` | Source dataset |
-| `ML_StudentDropoutPredictML_Proposal.pdf` | Project proposal |
-| `README.md` | This document |
+The full plan is in
+[the project proposal](ML_StudentDropoutPredictML_Proposal.pdf).
 
-## Scaling adjustment (`v2-scaled` branch)
+## Dataset
 
-The raw predictors sit on very different ranges: grades run from 95 to 190,
-age from 17 to 70, binary flags are 0/1, and GDP is roughly −4 to 3.5. Models
-that use distances or weighted sums are therefore sensitive to feature scale.
+The public UCI dataset *Predict Students' Dropout and Academic Success*: 4,424
+students and 36 features from a Portuguese higher-education institution. The
+features cover demographics, socioeconomic factors, enrolment data, 1st and
+2nd-semester results, and economic indicators.
 
-- **Logistic Regression and KNN** are wrapped in a `Pipeline` with
-  `StandardScaler`. The scaler is fitted only on each training fold during
-  5-fold stratified cross-validation, so no information leaks from the
-  validation fold.
-- **Random Forest** is left unscaled because tree splits depend on the order
-  of values, not their magnitude.
-- Scaling also fixes Logistic Regression convergence: the unscaled solver
-  reaches the 2,000-iteration cap and emits a convergence warning, while the
-  scaled solver converges in about 35 iterations.
+| Outcome | Students | Share |
+|---|---:|---:|
+| Graduate | 2,209 | 49.9% |
+| Dropout | 1,421 | 32.1% |
+| Enrolled | 794 | 17.9% |
 
-## Precision gain from scaling (`v2-scaled` branch)
+There are no missing values or duplicate rows.
 
-Mean precision from 5-fold stratified cross-validation (random_state = 42).
-The task is binary: `Dropout = 0`, `Graduate = 1`. Δ is the scaled value minus
-the unscaled value in percentage points.
+## What the notebook does
 
-| Feature set | Model | Dropout precision (unscaled → scaled) | Δ | Graduate precision (unscaled → scaled) | Δ |
-|---|---|---:|---:|---:|---:|
-| All features | Logistic Regression | 91.94% → 92.91% | +0.97 | 89.89% → 90.17% | +0.28 |
-| All features | KNN (k=7) | 75.76% → 92.77% | **+17.01** | 76.53% → 82.31% | **+5.78** |
-| All features | Random Forest | 92.38% → 92.39% | +0.01 | 89.58% → 89.61% | +0.03 |
-| Enrollment-only | Logistic Regression | 76.10% → 76.12% | +0.02 | 75.03% → 75.13% | +0.10 |
-| Enrollment-only | KNN (k=7) | 57.39% → 72.62% | **+15.23** | 67.43% → 75.44% | **+8.01** |
-| Enrollment-only | Random Forest | 75.27% → 75.25% | −0.02 | 77.26% → 77.32% | +0.06 |
+`Student_Dropout.ipynb` runs in four stages:
 
-**Key point:** the precision gain is concentrated in KNN. Unscaled, the
-large-range grade columns dominate the Euclidean distance, so neighbours are
-chosen mostly by grade scale rather than by overall similarity. After scaling,
-KNN's Dropout precision improves by **17.0 points** with all features and
-**15.2 points** with enrollment-only features. Random Forest barely moves,
-confirming that tree-based splits are invariant to rescaling. Logistic
-Regression gains less precision but becomes numerically stable, and its
-all-feature Dropout precision rises by about 1 point.
+1. **Data checks:** types, missing values, duplicates and feature groups.
+2. **Exploration:** outcome balance, age, gender, scholarship, tuition status,
+   semester results, correlations and courses.
+3. **Feature engineering:** approval rates, evaluation ratios, unit totals and
+   the grade change between semesters.
+4. **Modelling:** Logistic Regression, K-Nearest Neighbours and Random Forest,
+   compared with 5-fold stratified cross-validation.
 
-## Final model (`v2-scaled` branch)
+## Some findings
 
-The final model is chosen by 5-fold CV ROC-AUC from the properly preprocessed
-candidates. Scaled Logistic Regression wins (CV ROC-AUC 0.9534) and is
-evaluated once on a held-out 20% test set:
+These are associations in the data. They do not show cause.
 
-| Metric | Value |
+| Group | Dropout share |
 |---|---:|
-| Accuracy | 91.46% |
-| Precision (Graduate) | 90.25% |
-| Precision (Dropout) | 93.70% |
-| Recall (Graduate) | 96.38% |
-| F1 (Graduate) | 93.22% |
-| ROC-AUC | 0.9515 |
+| Tuition fees not up to date vs. up to date | 86.6% vs. 24.7% |
+| Debtor vs. not a debtor | 62.0% vs. 28.3% |
+| No scholarship vs. scholarship | 38.7% vs. 12.2% |
 
-## Reproducing
+Students who dropped out were typically older at enrolment (median 23) than
+graduates (median 19).
+
+## Current model results
+
+The notebook predicts **Graduate vs. Dropout** on
+3,630 students. Students still enrolled are excluded.
+
+| Model (all features) | CV accuracy | CV ROC-AUC |
+|---|---:|---:|
+| Logistic Regression (scaled) | 91.13% | 0.9534 |
+| Random Forest | 90.55% | 0.9517 |
+| KNN, k = 7 (scaled) | 85.26% | 0.9023 |
+
+The selected model is the scaled Logistic Regression. On a 20% test set (726
+students) it reaches 91.46% accuracy and 0.9515 ROC-AUC. It finds 84% of
+dropouts and 96% of graduates.
+
+With enrolment-only features (no semester results, `Course` or `Application
+mode`), the best cross-validation accuracy is 76.64% (Random Forest).
+
+### Effect of feature scaling
+
+Logistic Regression and KNN use a `Pipeline` with `StandardScaler`, fitted only
+on the training folds. Random Forest does not need scaling. KNN gains the most:
+its accuracy rises from 76.28% to 85.26% with all features. Scaling also removes
+the convergence warning in Logistic Regression.
+
+## Limitations
+
+- The model predicts two classes, while the proposal has three.
+- The selected model uses 2nd-semester results, so it is not an early predictor.
+- Category codes such as `Course` are treated as numbers.
+- Some enrolment-only features, such as `Debtor` and `Scholarship holder`, may
+  have been recorded after enrolment.
+- The model is selected using data that includes the test set.
+
+## Next steps
+
+- Predict all three classes.
+- Compare 1st-semester results with both semesters.
+- One-hot encode the category features.
+- Split the test set before choosing the model.
+- Add a Decision Tree, hyperparameter tuning, macro F1, feature importance (SHAP)
+  and performance by student group.
+
+## Running the project
 
 ```bash
-# Version 1: non-scaled baseline
-git checkout main
-jupyter notebook Student_Dropout.ipynb
-
-# Version 2: scaled pipelines
-git checkout v2-scaled
 jupyter notebook Student_Dropout.ipynb
 ```
 
-Run all cells. Dependencies: `pandas`, `numpy`, `matplotlib`, `seaborn`,
-`scikit-learn`. All random states are fixed, so results are reproducible.
+Run all cells. Dependencies: `pandas`, `numpy`, `matplotlib`, `seaborn` and
+`scikit-learn`.
+
+## Team
+
+| Member | Role |
+|---|---|
+| Madhab Acharya | Project lead, contact person |
+| Nigel Johnson | Research lead |
+| Mohammed Faizan Ansari | Modelling lead |
+| Roshan Nyaupane | Data lead |
+
+## Reference
+
+V. Realinho, J. Machado, L. Baptista and M. V. Martins, "Predicting student
+dropout and academic success," *Data*, vol. 7, no. 11, art. 146, 2022.
+[doi:10.3390/data7110146](https://doi.org/10.3390/data7110146)
