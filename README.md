@@ -79,6 +79,21 @@ ROC-AUC is the one-vs-rest average. The selected model is the Random Forest. On 
 | Enrolled | 57% | 34% |
 | Graduate | 79% | 93% |
 
+### Early prediction
+
+The same three models are compared without 2nd-semester results, so a prediction
+can be made after the 1st semester. Random Forest is again selected. Both are
+tested on the same 885 students.
+
+| Test score | Both semesters | 1st semester only |
+|---|---:|---:|
+| Accuracy | 76.84% | 73.56% |
+| Macro F1 | 0.6853 | 0.6311 |
+| ROC-AUC | 0.886 | 0.862 |
+| Dropout recall | 76% | 73% |
+| Enrolled recall | 34% | 24% |
+| Graduate recall | 93% | 92% |
+
 With enrolment-only features (no semester results, `Course` or `Application
 mode`), the best cross-validation accuracy is 62.93% (Random Forest).
 
@@ -92,7 +107,8 @@ the convergence warning in Logistic Regression.
 ## Limitations
 
 - `Enrolled` students are hard to predict: only 34% are found.
-- The selected model uses 2nd-semester results, so it is not an early predictor.
+- The earliest useful predictions need 1st-semester results. Enrolment data alone
+  is much weaker.
 - Category codes such as `Course` are treated as numbers.
 - Some enrolment-only features, such as `Debtor` and `Scholarship holder`, may
   have been recorded after enrolment.
@@ -100,7 +116,6 @@ the convergence warning in Logistic Regression.
 
 ## Next steps
 
-- Compare 1st-semester results with both semesters.
 - One-hot encode the category features.
 - Split the test set before choosing the model.
 - Add a Decision Tree, hyperparameter tuning, macro F1, feature importance (SHAP)
