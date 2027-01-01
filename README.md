@@ -125,8 +125,8 @@ selected for both feature sets.
 | Enrolled recall | 39% | 65% | 42% | 59% |
 
 "Before" is the model from the sections above. Tuning finds more `Enrolled`
-students and fewer dropouts. **For early warning of dropouts, the untuned
-Logistic Regression is the better choice for both semesters.**
+students and fewer dropouts, so the untuned models are better if finding
+dropouts matters most.
 
 ### Effect of feature scaling
 
