@@ -43,8 +43,9 @@ There are no missing values or duplicate rows.
    semester results, correlations and courses.
 3. **Feature engineering:** approval rates, evaluation ratios, unit totals and
    the grade change between semesters.
-4. **Modelling:** Logistic Regression, K-Nearest Neighbours and Random Forest,
-   compared with 5-fold stratified cross-validation.
+4. **Modelling:** Logistic Regression, K-Nearest Neighbours, Decision Tree,
+   Random Forest and gradient boosting, compared with 5-fold stratified
+   cross-validation.
 
 ## Some findings
 
@@ -110,6 +111,23 @@ dropout matters much more than a false alarm. For the 1st-semester model,
 balanced weights were chosen: test macro F1 rises to 0.661 and Enrolled recall
 to 42%, while Dropout recall falls to 70%.
 
+### Tuning and boosting
+
+Logistic Regression, Decision Tree, Random Forest and gradient boosting were
+tuned by cross-validated macro F1. Gradient boosting with balanced weights was
+selected for both feature sets.
+
+| Test score | Both semesters: before | tuned | 1st semester: before | tuned |
+|---|---:|---:|---:|---:|
+| Accuracy | 76.7% | 72.5% | 72.4% | 70.2% |
+| Macro F1 | 0.693 | 0.690 | 0.661 | 0.662 |
+| Dropout recall | 75% | 68% | 70% | 65% |
+| Enrolled recall | 39% | 65% | 42% | 59% |
+
+"Before" is the model from the sections above. Tuning finds more `Enrolled`
+students and fewer dropouts. **For early warning of dropouts, the untuned
+Logistic Regression is the better choice for both semesters.**
+
 ### Effect of feature scaling
 
 Logistic Regression and KNN use a `Pipeline` with `StandardScaler`, fitted only
@@ -119,7 +137,7 @@ also removes the convergence warning in Logistic Regression.
 
 ## Limitations
 
-- `Enrolled` students are hard to predict: only 39% are found.
+- `Enrolled` students are hard to predict. Finding more of them costs dropouts.
 - The earliest useful predictions need 1st-semester results. Enrolment data alone
   is much weaker.
 - Some enrolment-only features, such as `Debtor` and `Scholarship holder`, may
@@ -129,8 +147,8 @@ also removes the convergence warning in Logistic Regression.
 
 ## Next steps
 
-- Add a Decision Tree, hyperparameter tuning, macro F1, feature importance (SHAP)
-  and performance by student group.
+- Decide how many false alarms are acceptable, and set class weights to match.
+- Add feature importance (SHAP) and performance by student group.
 
 ## Running the project
 
