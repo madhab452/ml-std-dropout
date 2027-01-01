@@ -43,8 +43,9 @@ There are no missing values or duplicate rows.
    semester results, correlations and courses.
 3. **Feature engineering:** approval rates, evaluation ratios, unit totals and
    the grade change between semesters.
-4. **Modelling:** Logistic Regression, K-Nearest Neighbours and Random Forest,
-   compared with 5-fold stratified cross-validation.
+4. **Modelling:** Logistic Regression, K-Nearest Neighbours, Decision Tree,
+   Random Forest and gradient boosting, compared with 5-fold stratified
+   cross-validation.
 
 ## Some findings
 
@@ -59,52 +60,49 @@ These are associations in the data. They do not show cause.
 Students who dropped out were typically older at enrolment (median 23) than
 graduates (median 19).
 
-## Current model results
+## Final model
 
-The notebook predicts **Dropout, Enrolled or Graduate** for all 4,424 students.
+A **Logistic Regression** that predicts Dropout, Enrolled or Graduate from
+enrolment data and both semesters' results.
 
-| Model (all features) | CV accuracy | CV macro F1 | CV ROC-AUC |
-|---|---:|---:|---:|
-| Random Forest | 77.42% | 0.6930 | 0.8871 |
-| Logistic Regression (scaled) | 76.18% | 0.6698 | 0.8803 |
-| KNN, k = 7 (scaled) | 70.41% | 0.6059 | 0.7956 |
+- Category codes such as `Course` are one-hot encoded.
+- Other columns are standardised.
+- No class weights are used.
+- A 20% test set (885 students) was split off before models were compared.
 
-ROC-AUC is the one-vs-rest average. The selected model is the Random Forest. On a
-20% test set (885 students) it reaches 76.84% accuracy, 0.6853 macro F1 and
-0.886 ROC-AUC.
+| Test score | Value |
+|---|---:|
+| Accuracy | 76.7% |
+| Macro F1 | 0.693 |
+| ROC-AUC (one-vs-rest) | 0.881 |
 
 | Outcome | Precision | Recall |
 |---|---:|---:|
-| Dropout | 80% | 76% |
-| Enrolled | 57% | 34% |
-| Graduate | 79% | 93% |
+| Dropout | 78% | 75% |
+| Enrolled | 54% | 39% |
+| Graduate | 81% | 91% |
 
-With enrolment-only features (no semester results, `Course` or `Application
-mode`), the best cross-validation accuracy is 62.93% (Random Forest).
+It was chosen over Random Forest and K-Nearest Neighbours by cross-validation.
+Tuned models, including gradient boosting, found fewer dropouts.
 
-### Effect of feature scaling
+### Earlier prediction
 
-Logistic Regression and KNN use a `Pipeline` with `StandardScaler`, fitted only
-on the training folds. Random Forest does not need scaling. KNN gains the most:
-its accuracy rises from 61.23% to 70.41% with all features. Scaling also removes
-the convergence warning in Logistic Regression.
+After the 1st semester, a Random Forest with balanced class weights reaches
+72.4% accuracy and 0.661 macro F1. It finds 70% of dropouts.
 
 ## Limitations
 
-- `Enrolled` students are hard to predict: only 34% are found.
-- The selected model uses 2nd-semester results, so it is not an early predictor.
-- Category codes such as `Course` are treated as numbers.
-- Some enrolment-only features, such as `Debtor` and `Scholarship holder`, may
-  have been recorded after enrolment.
-- The model is selected using data that includes the test set.
+- `Enrolled` students are hard to predict.
+- The final model needs 2nd-semester results, so it cannot warn early.
+- Some enrolment data, such as `Debtor` and `Scholarship holder`, may have been
+  recorded after enrolment.
+- The test set was looked at while the model was being improved, so the scores
+  may be slightly optimistic.
 
 ## Next steps
 
-- Compare 1st-semester results with both semesters.
-- One-hot encode the category features.
-- Split the test set before choosing the model.
-- Add a Decision Tree, hyperparameter tuning, macro F1, feature importance (SHAP)
-  and performance by student group.
+- Decide how many false alarms are acceptable, and set class weights to match.
+- Add feature importance (SHAP) and performance by student group.
 
 ## Running the project
 
