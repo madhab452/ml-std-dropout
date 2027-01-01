@@ -62,61 +62,53 @@ graduates (median 19).
 ## Current model results
 
 The notebook predicts **Dropout, Enrolled or Graduate** for all 4,424 students.
+Category codes such as `Course` are one-hot encoded.
 
 | Model (all features) | CV accuracy | CV macro F1 | CV ROC-AUC |
 |---|---:|---:|---:|
-| Random Forest | 77.42% | 0.6930 | 0.8871 |
-| Logistic Regression (scaled) | 76.18% | 0.6698 | 0.8803 |
-| KNN, k = 7 (scaled) | 70.41% | 0.6059 | 0.7956 |
+| Logistic Regression (scaled) | 77.69% | 0.7012 | 0.8893 |
+| Random Forest | 76.85% | 0.6722 | 0.8881 |
+| KNN, k = 7 (scaled) | 71.25% | 0.6168 | 0.8157 |
 
-ROC-AUC is the one-vs-rest average. The selected model is the Random Forest. On a
-20% test set (885 students) it reaches 76.84% accuracy, 0.6853 macro F1 and
-0.886 ROC-AUC.
-
-| Outcome | Precision | Recall |
-|---|---:|---:|
-| Dropout | 80% | 76% |
-| Enrolled | 57% | 34% |
-| Graduate | 79% | 93% |
+ROC-AUC is the one-vs-rest average. The selected model is the Logistic
+Regression, only slightly ahead of the Random Forest.
 
 ### Early prediction
 
-The same three models are compared without 2nd-semester results, so a prediction
-can be made after the 1st semester. Random Forest is again selected. Both are
-tested on the same 885 students.
+The same models are compared without 2nd-semester results, so a prediction can
+be made after the 1st semester. Logistic Regression is again selected. Both are
+tested on the same 885 students (a 20% test set).
 
 | Test score | Both semesters | 1st semester only |
 |---|---:|---:|
-| Accuracy | 76.84% | 73.56% |
-| Macro F1 | 0.6853 | 0.6311 |
-| ROC-AUC | 0.886 | 0.862 |
-| Dropout recall | 76% | 73% |
-| Enrolled recall | 34% | 24% |
-| Graduate recall | 93% | 92% |
+| Accuracy | 76.72% | 74.92% |
+| Macro F1 | 0.693 | 0.668 |
+| ROC-AUC | 0.881 | 0.858 |
+| Dropout recall | 75% | 75% |
+| Enrolled recall | 39% | 33% |
+| Graduate recall | 91% | 90% |
 
-With enrolment-only features (no semester results, `Course` or `Application
-mode`), the best cross-validation accuracy is 62.93% (Random Forest).
+With enrolment-only features (no semester results), the best cross-validation
+accuracy is 64.76% (Logistic Regression, unscaled).
 
 ### Effect of feature scaling
 
 Logistic Regression and KNN use a `Pipeline` with `StandardScaler`, fitted only
 on the training folds. Random Forest does not need scaling. KNN gains the most:
-its accuracy rises from 61.23% to 70.41% with all features. Scaling also removes
-the convergence warning in Logistic Regression.
+with enrolment-only features its accuracy rises from 51.90% to 60.67%. Scaling
+also removes the convergence warning in Logistic Regression.
 
 ## Limitations
 
-- `Enrolled` students are hard to predict: only 34% are found.
+- `Enrolled` students are hard to predict: only 39% are found.
 - The earliest useful predictions need 1st-semester results. Enrolment data alone
   is much weaker.
-- Category codes such as `Course` are treated as numbers.
 - Some enrolment-only features, such as `Debtor` and `Scholarship holder`, may
   have been recorded after enrolment.
 - The model is selected using data that includes the test set.
 
 ## Next steps
 
-- One-hot encode the category features.
 - Split the test set before choosing the model.
 - Add a Decision Tree, hyperparameter tuning, macro F1, feature importance (SHAP)
   and performance by student group.
