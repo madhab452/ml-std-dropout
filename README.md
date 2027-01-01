@@ -93,6 +93,23 @@ Logistic Regression. Both are tested on the same 885 students.
 With enrolment-only features (no semester results), the best cross-validation
 accuracy is 65.10% (Random Forest).
 
+### Class weights
+
+To miss fewer dropouts, class weights were compared on the training data. A
+weight was accepted only if macro F1 stayed within 0.01 of the best.
+
+| Cross-validation, both semesters | Macro F1 | Dropout recall |
+|---|---:|---:|
+| No weights | 0.7022 | 77% |
+| Balanced | 0.7093 | 74% |
+| Dropout counted twice | 0.6625 | 85% |
+
+Counting dropouts twice finds more of them, but raises more false alarms and
+lowers macro F1 too much for this rule. It remains an option if missing a
+dropout matters much more than a false alarm. For the 1st-semester model,
+balanced weights were chosen: test macro F1 rises to 0.661 and Enrolled recall
+to 42%, while Dropout recall falls to 70%.
+
 ### Effect of feature scaling
 
 Logistic Regression and KNN use a `Pipeline` with `StandardScaler`, fitted only
