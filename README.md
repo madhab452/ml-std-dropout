@@ -61,32 +61,37 @@ graduates (median 19).
 
 ## Current model results
 
-The notebook predicts **Graduate vs. Dropout** on
-3,630 students. Students still enrolled are excluded.
+The notebook predicts **Dropout, Enrolled or Graduate** for all 4,424 students.
 
-| Model (all features) | CV accuracy | CV ROC-AUC |
+| Model (all features) | CV accuracy | CV macro F1 | CV ROC-AUC |
+|---|---:|---:|---:|
+| Random Forest | 77.42% | 0.6930 | 0.8871 |
+| Logistic Regression (scaled) | 76.18% | 0.6698 | 0.8803 |
+| KNN, k = 7 (scaled) | 70.41% | 0.6059 | 0.7956 |
+
+ROC-AUC is the one-vs-rest average. The selected model is the Random Forest. On a
+20% test set (885 students) it reaches 76.84% accuracy, 0.6853 macro F1 and
+0.886 ROC-AUC.
+
+| Outcome | Precision | Recall |
 |---|---:|---:|
-| Logistic Regression (scaled) | 91.13% | 0.9534 |
-| Random Forest | 90.55% | 0.9517 |
-| KNN, k = 7 (scaled) | 85.26% | 0.9023 |
-
-The selected model is the scaled Logistic Regression. On a 20% test set (726
-students) it reaches 91.46% accuracy and 0.9515 ROC-AUC. It finds 84% of
-dropouts and 96% of graduates.
+| Dropout | 80% | 76% |
+| Enrolled | 57% | 34% |
+| Graduate | 79% | 93% |
 
 With enrolment-only features (no semester results, `Course` or `Application
-mode`), the best cross-validation accuracy is 76.64% (Random Forest).
+mode`), the best cross-validation accuracy is 62.93% (Random Forest).
 
 ### Effect of feature scaling
 
 Logistic Regression and KNN use a `Pipeline` with `StandardScaler`, fitted only
 on the training folds. Random Forest does not need scaling. KNN gains the most:
-its accuracy rises from 76.28% to 85.26% with all features. Scaling also removes
+its accuracy rises from 61.23% to 70.41% with all features. Scaling also removes
 the convergence warning in Logistic Regression.
 
 ## Limitations
 
-- The model predicts two classes, while the proposal has three.
+- `Enrolled` students are hard to predict: only 34% are found.
 - The selected model uses 2nd-semester results, so it is not an early predictor.
 - Category codes such as `Course` are treated as numbers.
 - Some enrolment-only features, such as `Debtor` and `Scholarship holder`, may
@@ -95,7 +100,6 @@ the convergence warning in Logistic Regression.
 
 ## Next steps
 
-- Predict all three classes.
 - Compare 1st-semester results with both semesters.
 - One-hot encode the category features.
 - Split the test set before choosing the model.
